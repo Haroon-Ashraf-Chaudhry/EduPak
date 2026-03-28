@@ -1,0 +1,404 @@
+@model EduSpark.ViewModels.AnalyticsViewModel
+@{
+    ViewData["Title"] = "Analytics";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-graph-up"></i> Analytics Dashboard
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <select class="form-select form-select-sm" id="timeRange">
+                <option value="7">Last 7 days</option>
+                <option value="30" selected>Last 30 days</option>
+                <option value="90">Last 90 days</option>
+                <option value="365">Last year</option>
+            </select>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="refreshAnalytics()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row mb-4">
+    <!-- User Growth Chart -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-people"></i> User Growth
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="userGrowthChart" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Course Enrollment Chart -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-book"></i> Top Courses
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="courseEnrollmentChart" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Active Users</h6>
+                        <h2 class="mb-0">1,234</h2>
+                    </div>
+                    <i class="bi bi-people" style="font-size: 2rem;"></i>
+                </div>
+                <small class="opacity-75">+12% from last month</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Course Enrollments</h6>
+                        <h2 class="mb-0">@Model.CourseEnrollments.Sum(x => x.EnrollmentCount)</h2>
+                    </div>
+                    <i class="bi bi-clipboard-check" style="font-size: 2rem;"></i>
+                </div>
+                <small class="opacity-75">+8% from last month</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Completion Rate</h6>
+                        <h2 class="mb-0">65%</h2>
+                    </div>
+                    <i class="bi bi-award" style="font-size: 2rem;"></i>
+                </div>
+                <small class="opacity-75">+5% from last month</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Avg. Quiz Score</h6>
+                        <h2 class="mb-0">@Model.QuizPerformance.Average(x => x.AverageScore).ToString("0.0")%</h2>
+                    </div>
+                    <i class="bi bi-bar-chart" style="font-size: 2rem;"></i>
+                </div>
+                <small class="opacity-75">+3% from last month</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tables Section -->
+<div class="row">
+    <!-- Top Courses -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-trophy"></i> Top 5 Courses
+                </h5>
+                <a asp-controller="Courses" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                    View All
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Instructor</th>
+                                <th>Enrollments</th>
+                                <th>Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var course in Model.TopCourses)
+                            {
+                                <tr>
+                                    <td>@course.Title</td>
+                                    <td>@course.Instructor</td>
+                                    <td>
+                                        <span class="badge bg-primary">@course.EnrollmentCount</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="text-warning">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    if (i <= Math.Floor(course.Rating))
+                                                    {
+                                                        <i class="bi bi-star-fill"></i>
+                                                    }
+                                                    else if (i <= course.Rating)
+                                                    {
+                                                        <i class="bi bi-star-half"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="bi bi-star"></i>
+                                                    }
+                                                }
+                                            </div>
+                                            <span class="ms-2">@course.Rating.ToString("0.1")</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Top Instructors -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-person-badge"></i> Top Instructors
+                </h5>
+                <a asp-action="Users" class="btn btn-sm btn-outline-primary">
+                    View All
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Instructor</th>
+                                <th>Courses</th>
+                                <th>Enrollments</th>
+                                <th>Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var instructor in Model.TopInstructors)
+                            {
+                                <tr>
+                                    <td>@instructor.Name</td>
+                                    <td>
+                                        <span class="badge bg-info">@instructor.CourseCount</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">@instructor.TotalEnrollments</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="text-warning">
+                                                <i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-half"></i>
+                                            </div>
+                                            <span class="ms-2">4.5</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quiz Performance -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-clipboard-data"></i> Quiz Performance
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="quizPerformanceChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function refreshAnalytics() {
+        const timeRange = document.getElementById('timeRange').value;
+        // Here you would typically make an API call to refresh data
+        location.reload();
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // User Growth Chart
+        const userGrowthCtx = document.getElementById('userGrowthChart').getContext('2d');
+        const userGrowthChart = new Chart(userGrowthCtx, {
+            type: 'line',
+            data: {
+                labels: [@Html.Raw(string.Join(", ", Model.UserGrowth.Select(x => $"'{x.Month}'")))],
+                datasets: [{
+                    label: 'New Users',
+                    data: [@string.Join(", ", Model.UserGrowth.Select(x => x.UserCount))],
+                    borderColor: 'rgb(54, 162, 235)',
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    tension: 0.1,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Course Enrollment Chart
+        const courseEnrollmentCtx = document.getElementById('courseEnrollmentChart').getContext('2d');
+        const courseEnrollmentChart = new Chart(courseEnrollmentCtx, {
+            type: 'bar',
+            data: {
+                labels: [@Html.Raw(string.Join(", ", Model.CourseEnrollments.Select(x => $"'{(x.CourseTitle.Length > 15 ? x.CourseTitle.Substring(0, 15) + "..." : x.CourseTitle)}'")))],
+                datasets: [{
+                    label: 'Enrollments',
+                    data: [@string.Join(", ", Model.CourseEnrollments.Select(x => x.EnrollmentCount))],
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.7)',
+                        'rgba(54, 162, 235, 0.7)',
+                        'rgba(255, 206, 86, 0.7)',
+                        'rgba(75, 192, 192, 0.7)',
+                        'rgba(153, 102, 255, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Quiz Performance Chart
+        const quizPerformanceCtx = document.getElementById('quizPerformanceChart').getContext('2d');
+        const quizPerformanceChart = new Chart(quizPerformanceCtx, {
+            type: 'line',
+            data: {
+                labels: [@Html.Raw(string.Join(", ", Model.QuizPerformance.Select(x => $"'{(x.QuizTitle.Length > 20 ? x.QuizTitle.Substring(0, 20) + "..." : x.QuizTitle)}'")))],
+                datasets: [
+                    {
+                        label: 'Average Score',
+                        data: [@string.Join(", ", Model.QuizPerformance.Select(x => x.AverageScore))],
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        tension: 0.1,
+                        fill: true,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Attempts',
+                        data: [@string.Join(", ", Model.QuizPerformance.Select(x => x.AttemptCount))],
+                        borderColor: 'rgb(255, 99, 132)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        tension: 0.1,
+                        fill: true,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Average Score (%)'
+                        },
+                        min: 0,
+                        max: 100
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Attempts'
+                        },
+                        grid: {
+                            drawOnChartArea: false
+                        },
+                        min: 0
+                    }
+                }
+            }
+        });
+    });
+</script>
+}

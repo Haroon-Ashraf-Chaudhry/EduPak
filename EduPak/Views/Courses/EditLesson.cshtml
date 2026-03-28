@@ -1,0 +1,158 @@
+@model Lesson
+@{
+    ViewData["Title"] = "Edit Lesson";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <div>
+        <h1 class="h2">
+            <i class="bi bi-pencil"></i> Edit Lesson
+        </h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-action="Manage">My Courses</a></li>
+                <li class="breadcrumb-item"><a asp-action="ManageLessons" asp-route-id="@Model.CourseId">Manage Lessons</a></li>
+                <li class="breadcrumb-item active">@Model.Title</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-action="ManageLessons" asp-route-id="@Model.CourseId" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Lessons
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="EditLesson" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="CourseId" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <!-- Basic Information -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Lesson Information</h4>
+
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label"></label>
+                            <input asp-for="Title" class="form-control" placeholder="Enter lesson title">
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ContentType" class="form-label">Content Type</label>
+                                <select asp-for="ContentType" class="form-select" id="contentTypeSelect">
+                                    <option value="Video">Video</option>
+                                    <option value="Text">Text Content</option>
+                                    <option value="PDF">PDF Document</option>
+                                    <option value="Quiz">Quiz</option>
+                                    <option value="Assignment">Assignment</option>
+                                </select>
+                                <span asp-validation-for="ContentType" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Order" class="form-label">Order</label>
+                                <input asp-for="Order" type="number" class="form-control" min="1">
+                                <span asp-validation-for="Order" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Lesson Content</h4>
+
+                        <!-- Video/PDF URL -->
+                        <div class="mb-3" id="urlSection">
+                            <label asp-for="ContentUrl" class="form-label">Content URL</label>
+                            <input asp-for="ContentUrl" class="form-control"
+                                   placeholder="https://example.com/video.mp4 or https://example.com/document.pdf">
+                            <small class="text-muted">Enter the URL for video, PDF, or other content</small>
+                            <span asp-validation-for="ContentUrl" class="text-danger"></span>
+                        </div>
+
+                        <!-- Text Content -->
+                        <div class="mb-3" id="textSection" style="display: none;">
+                            <label asp-for="ContentText" class="form-label">Text Content</label>
+                            <textarea asp-for="ContentText" class="form-control" rows="8"
+                                      placeholder="Enter your lesson content here..."></textarea>
+                            <small class="text-muted">Write your lesson content directly here</small>
+                            <span asp-validation-for="ContentText" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Media & Settings -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Media & Settings</h4>
+
+                        <div class="mb-3">
+                            <label asp-for="ThumbnailUrl" class="form-label">Thumbnail Image URL</label>
+                            <input asp-for="ThumbnailUrl" class="form-control"
+                                   placeholder="https://example.com/thumbnail.jpg">
+                            <small class="text-muted">Optional thumbnail image for the lesson</small>
+                            <span asp-validation-for="ThumbnailUrl" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DurationMinutes" class="form-label">Duration (Minutes)</label>
+                                <input asp-for="DurationMinutes" type="number" class="form-control" min="0">
+                                <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check form-switch mt-4">
+                                    <input asp-for="IsFreePreview" class="form-check-input">
+                                    <label asp-for="IsFreePreview" class="form-check-label">Free Preview</label>
+                                    <small class="form-text text-muted">Allow unenrolled users to preview this lesson</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="ManageLessons" asp-route-id="@Model.CourseId" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Update Lesson
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const contentTypeSelect = document.getElementById('contentTypeSelect');
+        const urlSection = document.getElementById('urlSection');
+        const textSection = document.getElementById('textSection');
+
+        function toggleContentSections() {
+            const selectedType = contentTypeSelect.value;
+
+            if (selectedType === 'Text') {
+                urlSection.style.display = 'none';
+                textSection.style.display = 'block';
+            } else {
+                urlSection.style.display = 'block';
+                textSection.style.display = 'none';
+            }
+        }
+
+        contentTypeSelect.addEventListener('change', toggleContentSections);
+        toggleContentSections(); // Initial call
+    });
+</script>
+
+<partial name="_ValidationScriptsPartial" />
+}

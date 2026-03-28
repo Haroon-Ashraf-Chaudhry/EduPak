@@ -1,0 +1,68 @@
+@using Microsoft.AspNetCore.Identity
+@using EduSpark.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<!-- TempData Messages -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["WarningMessage"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-2"></i> @TempData["WarningMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (SignInManager.IsSignedIn(User))
+{
+    <!-- Notification Alert Area -->
+    <div id="notificationArea" class="mb-3">
+        <!-- Notifications will be loaded here via AJAX -->
+    </div>
+
+    <!-- Notification Scripts -->
+    <script>
+        $(document).ready(function() {
+            loadNotifications();
+        });
+
+        function loadNotifications() {
+            $.ajax({
+                url: '/Home/GetNotifications',
+                type: 'GET',
+                success: function(data) {
+                    $('#notificationArea').html(data);
+                },
+                error: function() {
+                    console.log('Error loading notifications');
+                }
+            });
+        }
+
+        function markAsRead(notificationId) {
+            $.ajax({
+                url: '/Home/MarkNotificationAsRead',
+                type: 'POST',
+                data: { id: notificationId },
+                success: function() {
+                    loadNotifications(); // Reload notifications
+                }
+            });
+        }
+    </script>
+}

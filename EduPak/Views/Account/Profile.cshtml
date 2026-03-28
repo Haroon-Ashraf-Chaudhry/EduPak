@@ -1,0 +1,164 @@
+@model EduSpark.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-person-circle"></i> My Profile
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-action="ChangePassword" class="btn btn-sm btn-outline-primary me-2">
+            <i class="bi bi-key"></i> Change Password
+        </a>
+        <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Profile" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    
+                    <!-- Profile Picture -->
+                    <div class="text-center mb-4">
+                        <div class="position-relative d-inline-block">
+                            @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                            {
+                                <img src="@Model.AvatarUrl" id="avatarPreview" 
+                                     class="rounded-circle border" 
+                                     style="width: 150px; height: 150px; object-fit: cover;">
+                            }
+                            else
+                            {
+                                <div id="avatarPreview" 
+                                     class="rounded-circle bg-secondary d-flex align-items-center justify-content-center border" 
+                                     style="width: 150px; height: 150px;">
+                                    <i class="bi bi-person text-white" style="font-size: 4rem;"></i>
+                                </div>
+                            }
+                            <label for="avatarUpload" class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2" 
+                                   style="cursor: pointer;">
+                                <i class="bi bi-camera"></i>
+                            </label>
+                            <input type="file" id="avatarUpload" class="d-none" accept="image/*">
+                        </div>
+                        <input type="hidden" asp-for="AvatarUrl" id="avatarUrlInput">
+                    </div>
+                    
+                    <!-- Account Info -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Account Information</h4>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" value="@Model.Email" disabled>
+                            <small class="text-muted">Contact support to change your email</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <input asp-for="FullName" class="form-control">
+                            <span asp-validation-for="FullName" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Account Type</label>
+                            <input type="text" class="form-control" value="@Model.Role" disabled>
+                        </div>
+                    </div>
+                    
+                    <!-- Bio -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">About Me</h4>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Bio" class="form-label"></label>
+                            <textarea asp-for="Bio" class="form-control" rows="4" 
+                                      placeholder="Tell us about yourself..."></textarea>
+                            <span asp-validation-for="Bio" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Social Links (Optional) -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Social Links</h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Twitter</label>
+                                <input type="url" class="form-control" placeholder="https://twitter.com/username">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">LinkedIn</label>
+                                <input type="url" class="form-control" placeholder="https://linkedin.com/in/username">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">GitHub</label>
+                                <input type="url" class="form-control" placeholder="https://github.com/username">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Website</label>
+                                <input type="url" class="form-control" placeholder="https://yourwebsite.com">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Dashboard" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const avatarUpload = document.getElementById('avatarUpload');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const avatarUrlInput = document.getElementById('avatarUrlInput');
+        
+        avatarUpload.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    if (avatarPreview.tagName === 'IMG') {
+                        avatarPreview.src = e.target.result;
+                    } else {
+                        // Replace div with img
+                        const img = document.createElement('img');
+                        img.id = 'avatarPreview';
+                        img.className = 'rounded-circle border';
+                        img.style = 'width: 150px; height: 150px; object-fit: cover;';
+                        img.src = e.target.result;
+                        avatarPreview.parentNode.replaceChild(img, avatarPreview);
+                    }
+                    
+                    // For production, you would upload to server and get URL
+                    // For demo, use data URL
+                    avatarUrlInput.value = e.target.result;
+                }
+                
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+    });
+</script>
+
+<partial name="_ValidationScriptsPartial" />
+}

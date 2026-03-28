@@ -1,0 +1,137 @@
+@model Lesson
+@{
+    ViewData["Title"] = "Manage Quizzes";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <div>
+        <h1 class="h2">
+            <i class="bi bi-question-circle"></i> Manage Quizzes
+        </h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-action="Manage">My Courses</a></li>
+                <li class="breadcrumb-item"><a asp-action="ManageLessons" asp-route-id="@Model.CourseId">Manage Lessons</a></li>
+                <li class="breadcrumb-item active">@Model.Title</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-action="CreateQuiz" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle"></i> Create Quiz
+        </a>
+        <a asp-action="ManageLessons" asp-route-id="@Model.CourseId" class="btn btn-sm btn-outline-secondary ms-2">
+            <i class="bi bi-arrow-left"></i> Back to Lessons
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quizzes for "@Model.Title"</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Quizzes != null && Model.Quizzes.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Questions</th>
+                                    <th>Passing Score</th>
+                                    <th>Max Attempts</th>
+                                    <th>Time Limit</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var quiz in Model.Quizzes)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@quiz.Title</strong>
+                                            @if (!string.IsNullOrEmpty(quiz.Description))
+                                            {
+                                                <br><small class="text-muted">@quiz.Description</small>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">
+                                                @(quiz.Questions?.Count ?? 0) Questions
+                                            </span>
+                                        </td>
+                                        <td>@quiz.PassingScore%</td>
+                                        <td>@quiz.MaxAttempts</td>
+                                        <td>
+                                            @(quiz.TimeLimitSeconds > 0
+                                                ? $"{Math.Floor(quiz.TimeLimitSeconds / 60.0):0}min {quiz.TimeLimitSeconds % 60}s"
+                                                : "Unlimited")
+                                        </td>
+                                        <td>
+                                            <span class="badge @(quiz.AllowRetake ? "bg-success" : "bg-warning")">
+                                                @(quiz.AllowRetake ? "Active" : "Disabled")
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a asp-action="ManageQuestions" asp-route-id="@quiz.Id"
+                                                   class="btn btn-sm btn-outline-primary" title="Manage Questions">
+                                                    <i class="bi bi-list-check"></i>
+                                                </a>
+                                                <a asp-action="EditQuiz" asp-route-id="@quiz.Id"
+                                                   class="btn btn-sm btn-outline-secondary" title="Edit Quiz">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <form asp-action="DeleteQuiz" asp-route-id="@quiz.Id"
+                                                      method="post" class="d-inline"
+                                                      onsubmit="return confirm('Are you sure you want to delete this quiz? This action cannot be undone.')">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                            title="Delete Quiz">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-question-circle display-1 text-muted mb-3"></i>
+                        <h4>No quizzes yet</h4>
+                        <p class="text-muted">Create your first quiz to get started with assessments.</p>
+                        <a asp-action="CreateQuiz" asp-route-id="@Model.Id" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Create First Quiz
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

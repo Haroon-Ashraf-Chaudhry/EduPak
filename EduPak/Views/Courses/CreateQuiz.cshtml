@@ -1,0 +1,133 @@
+@model Quiz
+@{
+    ViewData["Title"] = "Create Quiz";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <div>
+        <h1 class="h2">
+            <i class="bi bi-plus-circle"></i> Create Quiz
+        </h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-action="Manage">My Courses</a></li>
+                <li class="breadcrumb-item"><a asp-action="ManageLessons" asp-route-id="@ViewBag.CourseId">Manage Lessons</a></li>
+                <li class="breadcrumb-item"><a asp-action="ManageQuizzes" asp-route-id="@Model.LessonId">Manage Quizzes</a></li>
+                <li class="breadcrumb-item active">Create Quiz</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-action="ManageQuizzes" asp-route-id="@Model.LessonId" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Quizzes
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="CreateQuiz" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="LessonId" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <!-- Basic Information -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Quiz Information</h4>
+
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label"></label>
+                            <input asp-for="Title" class="form-control" placeholder="Enter quiz title">
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Description (Optional)</label>
+                            <textarea asp-for="Description" class="form-control" rows="3"
+                                      placeholder="Provide a brief description of the quiz"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Settings -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Quiz Settings</h4>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="PassingScore" class="form-label">Passing Score (%)</label>
+                                <input asp-for="PassingScore" type="number" class="form-control" min="0" max="100">
+                                <small class="text-muted">Minimum score required to pass</small>
+                                <span asp-validation-for="PassingScore" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="MaxAttempts" class="form-label">Maximum Attempts</label>
+                                <input asp-for="MaxAttempts" type="number" class="form-control" min="1">
+                                <small class="text-muted">How many times students can attempt this quiz</small>
+                                <span asp-validation-for="MaxAttempts" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TimeLimitSeconds" class="form-label">Time Limit (seconds)</label>
+                            <input asp-for="TimeLimitSeconds" type="number" class="form-control" min="0">
+                            <small class="text-muted">Set to 0 for unlimited time. 600 = 10 minutes</small>
+                            <span asp-validation-for="TimeLimitSeconds" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Options -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Quiz Options</h4>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check mb-3">
+                                    <input asp-for="RandomizeQuestions" class="form-check-input">
+                                    <label asp-for="RandomizeQuestions" class="form-check-label">
+                                        Randomize Questions
+                                    </label>
+                                    <small class="form-text text-muted">Shuffle question order for each attempt</small>
+                                </div>
+
+                                <div class="form-check mb-3">
+                                    <input asp-for="ShowResultsImmediately" class="form-check-input">
+                                    <label asp-for="ShowResultsImmediately" class="form-check-label">
+                                        Show Results Immediately
+                                    </label>
+                                    <small class="form-text text-muted">Display score and answers right after submission</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mb-3">
+                                    <input asp-for="AllowRetake" class="form-check-input">
+                                    <label asp-for="AllowRetake" class="form-check-label">
+                                        Allow Retake
+                                    </label>
+                                    <small class="form-text text-muted">Students can attempt the quiz multiple times</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="ManageQuizzes" asp-route-id="@Model.LessonId" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Create Quiz
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

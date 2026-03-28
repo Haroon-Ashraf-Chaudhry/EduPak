@@ -1,0 +1,303 @@
+@model Lesson
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">@Model.Title</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            @if (ViewBag.PreviousLesson != null)
+            {
+                <a asp-action="Lesson" asp-route-id="@ViewBag.PreviousLesson.Id" 
+                   class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-chevron-left"></i> Previous
+                </a>
+            }
+            
+            @if (ViewBag.NextLesson != null)
+            {
+                <a asp-action="Lesson" asp-route-id="@ViewBag.NextLesson.Id" 
+                   class="btn btn-sm btn-outline-primary">
+                    Next <i class="bi bi-chevron-right"></i>
+                </a>
+            }
+        </div>
+        
+        <button class="btn btn-sm btn-outline-secondary" onclick="markAsComplete()">
+            <i class="bi bi-check-circle"></i> Mark Complete
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-9">
+        <!-- Lesson Content -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <!-- Progress -->
+                <div class="progress mb-4" style="height: 10px;">
+                    <div class="progress-bar" role="progressbar" 
+                         style="width: @((ViewBag.CurrentLessonIndex * 100) / ViewBag.TotalLessons)%">
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mb-4">
+                    <span>Lesson @ViewBag.CurrentLessonIndex of @ViewBag.TotalLessons</span>
+                    <span>
+                        <i class="bi bi-clock"></i> 
+                        @(Model.DurationMinutes > 0 ? $"{Model.DurationMinutes} min" : "Self-paced")
+                    </span>
+                </div>
+                
+                <!-- Content based on type -->
+                @if (Model.ContentType == "Video" && !string.IsNullOrEmpty(Model.ContentUrl))
+                {
+                    <div class="ratio ratio-16x9 mb-4">
+                        <video controls class="w-100">
+                            <source src="@Model.ContentUrl" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                }
+                else if (Model.ContentType == "PDF" && !string.IsNullOrEmpty(Model.ContentUrl))
+                {
+                    <div class="text-center mb-4">
+                        <iframe src="@Model.ContentUrl" width="100%" height="600px"></iframe>
+                        <div class="mt-2">
+                            <a href="@Model.ContentUrl" target="_blank" class="btn btn-primary">
+                                <i class="bi bi-download"></i> Download PDF
+                            </a>
+                        </div>
+                    </div>
+                }
+                else if (Model.ContentType == "Quiz")
+                {
+                    <div class="text-center mb-4">
+                        <i class="bi bi-clipboard-check" style="font-size: 4rem; color: #6c757d;"></i>
+                        <h3 class="mt-3">Lesson Quiz</h3>
+                        <p>This lesson contains a quiz to test your understanding.</p>
+                        
+                        @if (Model.Quizzes != null && Model.Quizzes.Any())
+                        {
+                            var quiz = Model.Quizzes.First();
+                            <a asp-controller="Quiz" asp-action="Take" asp-route-id="@quiz.Id" 
+                               class="btn btn-primary btn-lg mt-2">
+                                <i class="bi bi-play-circle"></i> Take Quiz
+                            </a>
+                        }
+                    </div>
+                }
+                
+                <!-- Lesson Text -->
+                @if (!string.IsNullOrEmpty(Model.ContentText))
+                {
+                    <div class="lesson-content mt-4">
+                        @Html.Raw(Model.ContentText)
+                    </div>
+                }
+                
+                <!-- Quiz Section (for non-Quiz lesson types that have quizzes) -->
+                @if (Model.ContentType != "Quiz" && Model.Quizzes != null && Model.Quizzes.Any())
+                {
+                    <div class="card mt-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-clipboard-check"></i> Lesson Quiz
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            @foreach (var quiz in Model.Quizzes)
+                            {
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <h6 class="mb-1">@quiz.Title</h6>
+                                        @if (!string.IsNullOrEmpty(quiz.Description))
+                                        {
+                                            <p class="text-muted mb-1 small">@quiz.Description</p>
+                                        }
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock"></i> Time Limit: @(quiz.TimeLimitSeconds > 0 ? $"{Math.Floor(quiz.TimeLimitSeconds / 60.0)} minutes" : "Unlimited") | 
+                                            <i class="bi bi-trophy"></i> Passing Score: @quiz.PassingScore% | 
+                                            <i class="bi bi-repeat"></i> Max Attempts: @quiz.MaxAttempts
+                                        </small>
+                                    </div>
+                                    <div>
+                                        <a asp-controller="Quiz" asp-action="Take" asp-route-id="@quiz.Id" 
+                                           class="btn btn-primary">
+                                            <i class="bi bi-play-circle"></i> Take Quiz
+                                        </a>
+                                    </div>
+                                </div>
+                                @if (Model.Quizzes.Count() > 1 && quiz != Model.Quizzes.Last())
+                                {
+                                    <hr />
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.ContentText))
+                {
+                    <div class="lesson-content mt-4">
+                        @Html.Raw(Model.ContentText)
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        @if (ViewBag.PreviousLesson != null)
+                        {
+                            <a asp-action="Lesson" asp-route-id="@ViewBag.PreviousLesson.Id" 
+                               class="btn btn-outline-primary">
+                                <i class="bi bi-chevron-left"></i> Previous Lesson
+                            </a>
+                        }
+                    </div>
+                    
+                    <div>
+                        @if (ViewBag.NextLesson != null)
+                        {
+                            <a asp-action="Lesson" asp-route-id="@ViewBag.NextLesson.Id" 
+                               class="btn btn-primary">
+                                Next Lesson <i class="bi bi-chevron-right"></i>
+                            </a>
+                        }
+                        else
+                        {
+                            <button class="btn btn-success" onclick="completeCourse()">
+                                <i class="bi bi-award"></i> Complete Course
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-3">
+        <!-- Course Navigation -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Course Navigation</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush" style="max-height: 400px; overflow-y: auto;">
+                    @if (ViewBag.CourseLessons != null)
+                    {
+                        @foreach (var lesson in ViewBag.CourseLessons as List<Lesson>)
+                        {
+                            var isActive = lesson.Id == Model.Id;
+                            var completedLessonIds = ViewBag.CompletedLessonIds as List<int> ?? new List<int>();
+                            var isCompleted = completedLessonIds.Contains(lesson.Id);
+                            
+                            <a asp-action="Lesson" asp-route-id="@lesson.Id" 
+                               class="list-group-item list-group-item-action @(isActive ? "active" : "")">
+                                <div class="d-flex align-items-center">
+                                    @if (isCompleted)
+                                    {
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    }
+                                    else if (isActive)
+                                    {
+                                        <i class="bi bi-play-circle-fill text-primary me-2"></i>
+                                    }
+                                else
+                                {
+                                    <i class="bi bi-circle me-2"></i>
+                                }
+                                
+                                <span class="flex-grow-1">@lesson.Title</span>
+                                
+                                @if (lesson.DurationMinutes > 0)
+                                {
+                                    <small class="text-muted">@lesson.DurationMinutes min</small>
+                                }
+                            </div>
+                        </a>
+                    }
+                    }
+                    else
+                    {
+                        <div class="list-group-item text-muted">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            No lessons available
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <!-- Lesson Resources -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Resources</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    @if (!string.IsNullOrEmpty(Model.ContentUrl))
+                    {
+                        <li class="mb-2">
+                            <a href="@Model.ContentUrl" target="_blank" class="text-decoration-none">
+                                <i class="bi bi-download"></i> Download Resource
+                            </a>
+                        </li>
+                    }
+                    <li class="mb-2">
+                        <a href="#" class="text-decoration-none" onclick="window.print()">
+                            <i class="bi bi-printer"></i> Print Lesson
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-decoration-none" id="askQuestionBtn">
+                            <i class="bi bi-question-circle"></i> Ask Question
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function markAsComplete() {
+        fetch('@Url.Action("MarkLessonComplete", "Courses")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+            },
+            body: JSON.stringify({ id: @Model.Id })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert(data.message);
+            }
+        });
+    }
+    
+    function completeCourse() {
+        if (confirm('Have you completed all lessons in this course?')) {
+            window.location.href = '@Url.Action("Details", "Courses", new { id = Model.CourseId })';
+        }
+    }
+    
+    document.getElementById('askQuestionBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        const question = prompt('Enter your question:');
+        if (question) {
+            alert('Question submitted! An instructor will respond soon.');
+        }
+    });
+</script>
+}

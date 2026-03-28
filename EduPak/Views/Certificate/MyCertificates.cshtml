@@ -1,0 +1,193 @@
+@model List<Certificate>
+@{
+    ViewData["Title"] = "My Certificates";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-award"></i> My Certificates
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-controller="Courses" asp-action="MyCourses" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-book"></i> My Courses
+        </a>
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="row">
+        @foreach (var certificate in Model)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <!-- Certificate Icon -->
+                        <div class="mb-3">
+                            <i class="bi bi-award-fill text-warning" style="font-size: 4rem;"></i>
+                        </div>
+                        
+                        <!-- Certificate Details -->
+                        <h5 class="card-title">@certificate.Course.Title</h5>
+                        <p class="card-text text-muted">
+                            Certificate of Completion
+                        </p>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar"></i> 
+                                Issued: @certificate.IssuedAt.ToString("MMM dd, yyyy")
+                            </small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                <i class="bi bi-hash"></i> 
+                                ID: @certificate.CertificateNumber
+                            </small>
+                        </div>
+                        
+                        <!-- Status Badge -->
+                        <div class="mb-3">
+                            @if (certificate.IsVerified)
+                            {
+                                <span class="badge bg-success">
+                                    <i class="bi bi-shield-check"></i> Verified
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning">
+                                    <i class="bi bi-clock"></i> Pending
+                                </span>
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-transparent">
+                        <div class="d-grid gap-2">
+                            <a asp-action="Download" asp-route-id="@certificate.Id" 
+                               class="btn btn-primary btn-sm">
+                                <i class="bi bi-download"></i> Download PDF
+                            </a>
+                            <a asp-action="Verify" asp-route-id="@certificate.CertificateNumber" 
+                               target="_blank" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-share"></i> Share & Verify
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    
+    <!-- Certificate Preview Modal -->
+    <div class="modal fade" id="certificateModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Certificate Preview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="certificate-preview border p-4 bg-light">
+                        <h1 class="display-4 text-primary mb-4">Certificate of Completion</h1>
+                        <p class="lead">This certifies that</p>
+                        <h2 class="my-4" id="certificateUserName"></h2>
+                        <p class="lead">has successfully completed the course</p>
+                        <h3 class="my-4 text-success" id="certificateCourseName"></h3>
+                        <div class="mt-5">
+                            <p id="certificateDetails"></p>
+                            <p id="certificateNumber"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="printCertificate()">
+                        <i class="bi bi-printer"></i> Print
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stats -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h6>Total Certificates</h6>
+                    <h3>@Model.Count</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h6>Verified</h6>
+                    <h3>@Model.Count(c => c.IsVerified)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h6>This Year</h6>
+                    <h3>@Model.Count(c => c.IssuedAt.Year == DateTime.Now.Year)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info text-center">
+        <i class="bi bi-award" style="font-size: 3rem;"></i>
+        <h4 class="alert-heading mt-3">No Certificates Yet</h4>
+        <p>Complete courses to earn certificates!</p>
+        <a asp-controller="Courses" asp-action="MyCourses" class="btn btn-primary mt-2">
+            <i class="bi bi-play-circle"></i> Continue Learning
+        </a>
+    </div>
+}
+
+@section Scripts {
+<script>
+    function previewCertificate(userName, courseName, issueDate, certificateNumber) {
+        document.getElementById('certificateUserName').textContent = userName;
+        document.getElementById('certificateCourseName').textContent = courseName;
+        document.getElementById('certificateDetails').textContent = 
+            `Issued on ${issueDate}`;
+        document.getElementById('certificateNumber').textContent = 
+            `Certificate ID: ${certificateNumber}`;
+        
+        const modal = new bootstrap.Modal(document.getElementById('certificateModal'));
+        modal.show();
+    }
+    
+    function printCertificate() {
+        const printContent = document.querySelector('.certificate-preview').innerHTML;
+        const originalContent = document.body.innerHTML;
+        
+        document.body.innerHTML = printContent;
+        window.print();
+        document.body.innerHTML = originalContent;
+        location.reload();
+    }
+    
+    // View certificate on click
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.view-certificate').forEach(button => {
+            button.addEventListener('click', function() {
+                const userName = this.dataset.userName;
+                const courseName = this.dataset.courseName;
+                const issueDate = this.dataset.issueDate;
+                const certificateNumber = this.dataset.certificateNumber;
+                
+                previewCertificate(userName, courseName, issueDate, certificateNumber);
+            });
+        });
+    });
+</script>
+}

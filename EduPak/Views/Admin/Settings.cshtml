@@ -1,0 +1,545 @@
+@{
+    ViewData["Title"] = "Admin Settings";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-gear"></i> System Settings
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="saveSettings()">
+            <i class="bi bi-save"></i> Save All Changes
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left Navigation -->
+    <div class="col-lg-3 mb-4">
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <a href="#general" class="list-group-item list-group-item-action active" 
+                       data-bs-toggle="list">
+                        <i class="bi bi-sliders"></i> General Settings
+                    </a>
+                    <a href="#email" class="list-group-item list-group-item-action" 
+                       data-bs-toggle="list">
+                        <i class="bi bi-envelope"></i> Email Settings
+                    </a>
+                    <a href="#payment" class="list-group-item list-group-item-action" 
+                       data-bs-toggle="list">
+                        <i class="bi bi-credit-card"></i> Payment Settings
+                    </a>
+                    <a href="#security" class="list-group-item list-group-item-action" 
+                       data-bs-toggle="list">
+                        <i class="bi bi-shield-check"></i> Security
+                    </a>
+                    <a href="#notifications" class="list-group-item list-group-item-action" 
+                       data-bs-toggle="list">
+                        <i class="bi bi-bell"></i> Notifications
+                    </a>
+                    <a href="#backup" class="list-group-item list-group-item-action" 
+                       data-bs-toggle="list">
+                        <i class="bi bi-hdd"></i> Backup & Restore
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Settings Content -->
+    <div class="col-lg-9">
+        <div class="tab-content">
+            <!-- General Settings -->
+            <div class="tab-pane fade show active" id="general">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-sliders"></i> General Settings
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="generalSettings">
+                            <div class="mb-3">
+                                <label class="form-label">Site Title</label>
+                                <input type="text" class="form-control" 
+                                       value="EduSpark Learning Platform">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Site Description</label>
+                                <textarea class="form-control" rows="3">
+                                    Interactive learning platform with quizzes and certificates
+                                </textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Contact Email</label>
+                                <input type="email" class="form-control" 
+                                       value="contact@eduspark.com">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Default Timezone</label>
+                                <select class="form-select">
+                                    <option>UTC</option>
+                                    <option selected>UTC+05:00 (Pakistan Standard Time)</option>
+                                    <option>UTC-05:00 (Eastern Time)</option>
+                                    <option>UTC+00:00 (GMT)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                    <label class="form-check-label">
+                                        Enable User Registration
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                    <label class="form-check-label">
+                                        Enable Course Reviews
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox">
+                                    <label class="form-check-label">
+                                        Maintenance Mode
+                                    </label>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Email Settings -->
+            <div class="tab-pane fade" id="email">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-envelope"></i> Email Settings
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="emailSettings">
+                            <div class="mb-3">
+                                <label class="form-label">SMTP Server</label>
+                                <input type="text" class="form-control" 
+                                       value="smtp.gmail.com">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">SMTP Port</label>
+                                <input type="number" class="form-control" value="587">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">SMTP Username</label>
+                                <input type="text" class="form-control" 
+                                       value="noreply@eduspark.com">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">SMTP Password</label>
+                                <input type="password" class="form-control" 
+                                       value="********">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Sender Name</label>
+                                <input type="text" class="form-control" 
+                                       value="EduSpark Team">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Sender Email</label>
+                                <input type="email" class="form-control" 
+                                       value="noreply@eduspark.com">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                    <label class="form-check-label">
+                                        Enable SSL/TLS
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <button type="button" class="btn btn-outline-primary" 
+                                    onclick="testEmailSettings()">
+                                <i class="bi bi-envelope-check"></i> Test Email Configuration
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Payment Settings -->
+            <div class="tab-pane fade" id="payment">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-credit-card"></i> Payment Settings
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="paymentSettings">
+                            <div class="mb-3">
+                                <label class="form-label">Currency</label>
+                                <select class="form-select">
+                                    <option>USD - US Dollar</option>
+                                    <option selected>PKR - Pakistani Rupee</option>
+                                    <option>EUR - Euro</option>
+                                    <option>GBP - British Pound</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Stripe Publishable Key</label>
+                                <input type="text" class="form-control" 
+                                       value="pk_test_xxxxxxxxxxxxxxxxxxxxxxxx">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Stripe Secret Key</label>
+                                <input type="password" class="form-control" 
+                                       value="sk_test_xxxxxxxxxxxxxxxxxxxxxxxx">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">PayPal Client ID</label>
+                                <input type="text" class="form-control" 
+                                       value="AYxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">PayPal Secret</label>
+                                <input type="password" class="form-control" 
+                                       value="ECxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                    <label class="form-check-label">
+                                        Enable Test Mode
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox">
+                                    <label class="form-check-label">
+                                        Enable Automatic Invoicing
+                                    </label>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Settings -->
+            <div class="tab-pane fade" id="security">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-shield-check"></i> Security Settings
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="securitySettings">
+                            <div class="alert alert-info mb-4">
+                                <i class="bi bi-info-circle"></i>
+                                <strong>Security Recommendations:</strong>
+                                <ul class="mb-0 mt-2">
+                                    <li>Use HTTPS for all connections</li>
+                                    <li>Enable two-factor authentication</li>
+                                    <li>Regularly update passwords</li>
+                                    <li>Monitor login attempts</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Session Timeout (minutes)</label>
+                                <input type="number" class="form-control" value="30" min="5" max="1440">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Max Login Attempts</label>
+                                <input type="number" class="form-control" value="5" min="1" max="10">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Account Lockout Duration (minutes)</label>
+                                <input type="number" class="form-control" value="15" min="1" max="1440">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                    <label class="form-check-label">
+                                        Enable Two-Factor Authentication
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                    <label class="form-check-label">
+                                        Require Strong Passwords
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox">
+                                    <label class="form-check-label">
+                                        Enable IP Whitelisting
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <button type="button" class="btn btn-outline-danger" 
+                                        onclick="resetAllPasswords()">
+                                    <i class="bi bi-key"></i> Reset All User Passwords
+                                </button>
+                                <small class="text-muted d-block mt-1">
+                                    Users will receive password reset emails
+                                </small>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Notification Settings -->
+            <div class="tab-pane fade" id="notifications">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-bell"></i> Notification Settings
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="notificationSettings">
+                            <div class="mb-3">
+                                <h6>Email Notifications</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                    <label class="form-check-label">
+                                        New User Registration
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                    <label class="form-check-label">
+                                        Course Enrollment
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                    <label class="form-check-label">
+                                        Quiz Completion
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox">
+                                    <label class="form-check-label">
+                                        Course Reviews
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6>Push Notifications</h6>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                    <label class="form-check-label">
+                                        Enable Push Notifications
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Notification Sound</label>
+                                <select class="form-select">
+                                    <option selected>Default</option>
+                                    <option>Chime</option>
+                                    <option>Bell</option>
+                                    <option>None</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <button type="button" class="btn btn-outline-primary" 
+                                        onclick="sendTestNotification()">
+                                    <i class="bi bi-bell"></i> Send Test Notification
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Backup & Restore -->
+            <div class="tab-pane fade" id="backup">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-hdd"></i> Backup & Restore
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning mb-4">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>Important:</strong> Always backup your data before making major changes.
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>Database Backup</h6>
+                            <p class="text-muted">
+                                Last backup: @DateTime.Now.AddDays(-1).ToString("MMMM dd, yyyy HH:mm")
+                            </p>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-outline-primary" 
+                                        onclick="createBackup()">
+                                    <i class="bi bi-hdd"></i> Create Backup
+                                </button>
+                                <button type="button" class="btn btn-outline-success" 
+                                        onclick="downloadBackup()">
+                                    <i class="bi bi-download"></i> Download Backup
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>Restore Database</h6>
+                            <div class="input-group mb-3">
+                                <input type="file" class="form-control" id="backupFile" accept=".sql,.bak">
+                                <button class="btn btn-outline-danger" type="button" 
+                                        onclick="restoreBackup()">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Restore
+                                </button>
+                            </div>
+                            <small class="text-danger">
+                                Warning: Restoring will replace all current data.
+                            </small>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>Automatic Backups</h6>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" checked>
+                                <label class="form-check-label">
+                                    Enable Daily Backups
+                                </label>
+                            </div>
+                            <div class="mt-2">
+                                <label class="form-label">Backup Time</label>
+                                <input type="time" class="form-control" value="02:00">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function saveSettings() {
+        // Collect all form data
+        const settings = {
+            general: getFormData('generalSettings'),
+            email: getFormData('emailSettings'),
+            payment: getFormData('paymentSettings'),
+            security: getFormData('securitySettings'),
+            notifications: getFormData('notificationSettings')
+        };
+        
+        // Send to server (simulated)
+        console.log('Saving settings:', settings);
+        
+        // Show success message
+        alert('Settings saved successfully!');
+    }
+    
+    function getFormData(formId) {
+        const form = document.getElementById(formId);
+        const formData = new FormData(form);
+        const data = {};
+        
+        for (let [key, value] of formData.entries()) {
+            data[key] = value;
+        }
+        
+        // Get checkbox values
+        form.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            data[checkbox.name || checkbox.id] = checkbox.checked;
+        });
+        
+        return data;
+    }
+    
+    function testEmailSettings() {
+        alert('Test email sent! Check your inbox.');
+    }
+    
+    function resetAllPasswords() {
+        if (confirm('Are you sure you want to reset all user passwords?')) {
+            alert('Password reset emails will be sent to all users.');
+        }
+    }
+    
+    function sendTestNotification() {
+        alert('Test notification sent!');
+    }
+    
+    function createBackup() {
+        alert('Database backup created successfully!');
+    }
+    
+    function downloadBackup() {
+        alert('Backup download started...');
+    }
+    
+    function restoreBackup() {
+        const fileInput = document.getElementById('backupFile');
+        if (!fileInput.files.length) {
+            alert('Please select a backup file first.');
+            return;
+        }
+        
+        if (confirm('WARNING: This will replace ALL current data. Continue?')) {
+            alert('Database restore in progress...');
+        }
+    }
+    
+    // Tab activation
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabLinks = document.querySelectorAll('[data-bs-toggle="list"]');
+        tabLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                tabLinks.forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    });
+</script>
+}

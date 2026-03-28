@@ -1,0 +1,310 @@
+@model List<Question>
+@{
+    ViewData["Title"] = ViewBag.Quiz.Title;
+    int timeLimit = ViewBag.TimeLimit;
+    int attemptNumber = ViewBag.AttemptNumber;
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">@ViewBag.Quiz.Title</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-danger" id="timer">
+                <i class="bi bi-clock"></i> 
+                <span id="timeRemaining">@(timeLimit > 0 ? $"{Math.Floor(timeLimit/60.0):00}:{timeLimit%60:00}" : "Unlimited")</span>
+            </button>
+            <span class="btn btn-sm btn-outline-info">
+                Attempt: @attemptNumber of @ViewBag.Quiz.MaxAttempts
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(ViewBag.Quiz.Description))
+                {
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle"></i> @ViewBag.Quiz.Description
+                    </div>
+                }
+                
+                <div class="alert alert-warning mb-4">
+                    <i class="bi bi-exclamation-triangle"></i> 
+                    Passing Score: @ViewBag.Quiz.PassingScore% | 
+                    Time Limit: @(timeLimit > 0 ? $"{Math.Floor(timeLimit/60.0)} minutes" : "None")
+                </div>
+                
+                <form id="quizForm" method="post">
+                    @Html.AntiForgeryToken()
+                    
+                    <!-- Question Progress -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5>Questions: <span id="currentQuestion">1</span>/@Model.Count</h5>
+                            <div class="question-nav">
+                                @for (int i = 1; i <= Model.Count; i++)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-secondary question-nav-btn" 
+                                            data-question="@i">@i</button>
+                                }
+                            </div>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar" id="quizProgress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Questions -->
+                    <div id="questionsContainer">
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            var question = Model[i];
+                            <div class="question-card @(i == 0 ? "" : "d-none")" data-question-index="@(i + 1)">
+                                <div class="card mb-4">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">
+                                            Question @(i + 1) 
+                                            <span class="badge bg-primary float-end">@question.Marks mark(s)</span>
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="lead">@question.QuestionText</p>
+                                        
+                                        @if (question.QuestionType == "MCQ" || question.QuestionType == "TrueFalse")
+                                        {
+                                            <div class="choices">
+                                                @foreach (var choice in question.Choices)
+                                                {
+                                                    <div class="form-check mb-2">
+                                                        <input class="form-check-input" type="radio" 
+                                                               name="questions[@i].selectedChoiceId" 
+                                                               id="choice_@choice.Id" 
+                                                               value="@choice.Id">
+                                                        <label class="form-check-label" for="choice_@choice.Id">
+                                                            @choice.ChoiceText
+                                                        </label>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                        else if (question.QuestionType == "ShortAnswer")
+                                        {
+                                            <div class="mb-3">
+                                                <textarea class="form-control" 
+                                                          name="questions[@i].answerText" 
+                                                          rows="3" 
+                                                          placeholder="Type your answer here..."></textarea>
+                                            </div>
+                                        }
+                                        else if (question.QuestionType == "MultipleSelect")
+                                        {
+                                            <div class="choices">
+                                                @foreach (var choice in question.Choices)
+                                                {
+                                                    <div class="form-check mb-2">
+                                                        <input class="form-check-input" type="checkbox" 
+                                                               name="questions[@i].selectedChoiceIds" 
+                                                               id="choice_@choice.Id" 
+                                                               value="@choice.Id">
+                                                        <label class="form-check-label" for="choice_@choice.Id">
+                                                            @choice.ChoiceText
+                                                        </label>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                        
+                                        <input type="hidden" name="questions[@i].questionId" value="@question.Id">
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    
+                    <!-- Navigation Buttons -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="button" class="btn btn-outline-primary" id="prevBtn" disabled>
+                            <i class="bi bi-chevron-left"></i> Previous
+                        </button>
+                        
+                        <div>
+                            <button type="button" class="btn btn-outline-warning me-2" id="reviewBtn">
+                                <i class="bi bi-flag"></i> Mark for Review
+                            </button>
+                            
+                            <button type="button" class="btn btn-primary" id="nextBtn">
+                                Next <i class="bi bi-chevron-right"></i>
+                            </button>
+                            
+                            <button type="submit" class="btn btn-success d-none" id="submitBtn">
+                                <i class="bi bi-check-circle"></i> Submit Quiz
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let currentQuestionIndex = 1;
+    const totalQuestions = @Model.Count;
+    let timeRemaining = @timeLimit;
+    let timerInterval;
+    
+    // Timer functionality
+    function startTimer() {
+        if (timeRemaining <= 0) return;
+        
+        timerInterval = setInterval(function() {
+            timeRemaining--;
+            
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timeRemaining').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Warning when less than 1 minute
+            if (timeRemaining < 60) {
+                document.getElementById('timer').classList.remove('btn-outline-danger');
+                document.getElementById('timer').classList.add('btn-danger');
+            }
+            
+            // Auto-submit when time runs out
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                submitQuiz();
+            }
+        }, 1000);
+    }
+    
+    // Question navigation
+    function showQuestion(index) {
+        // Hide all questions
+        document.querySelectorAll('.question-card').forEach(card => {
+            card.classList.add('d-none');
+        });
+        
+        // Show selected question
+        document.querySelector(`[data-question-index="${index}"]`).classList.remove('d-none');
+        
+        // Update UI
+        currentQuestionIndex = index;
+        document.getElementById('currentQuestion').textContent = index;
+        
+        // Update progress bar
+        const progress = (index / totalQuestions) * 100;
+        document.getElementById('quizProgress').style.width = `${progress}%`;
+        
+        // Update navigation buttons
+        document.getElementById('prevBtn').disabled = (index === 1);
+        document.getElementById('nextBtn').classList.toggle('d-none', index === totalQuestions);
+        document.getElementById('submitBtn').classList.toggle('d-none', index !== totalQuestions);
+        
+        // Update question nav buttons
+        document.querySelectorAll('.question-nav-btn').forEach((btn, i) => {
+            btn.classList.remove('btn-primary', 'btn-warning');
+            if (i + 1 === index) {
+                btn.classList.add('btn-primary');
+            } else if (btn.classList.contains('reviewed')) {
+                btn.classList.add('btn-warning');
+            }
+        });
+    }
+    
+    function submitQuiz() {
+        if (confirm('Are you sure you want to submit the quiz?')) {
+            clearInterval(timerInterval);
+            
+            // Collect form data
+            const formData = new FormData(document.getElementById('quizForm'));
+            const answers = [];
+            
+            // Convert form data to JSON
+            for (let i = 0; i < totalQuestions; i++) {
+                const questionId = formData.get(`questions[${i}].questionId`);
+                const selectedChoiceId = formData.get(`questions[${i}].selectedChoiceId`);
+                const answerText = formData.get(`questions[${i}].answerText`);
+                
+                answers.push({
+                    questionId: parseInt(questionId),
+                    selectedChoiceId: selectedChoiceId ? parseInt(selectedChoiceId) : null,
+                    answerText: answerText || ''
+                });
+            }
+            
+            // Submit via AJAX
+            fetch('@Url.Action("Submit", "Quiz", new { id = ViewBag.Quiz.Id })', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                body: JSON.stringify({ answers: answers })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = '@Url.Action("Results", "Quiz", new { id = "__attemptId__" })'
+                        .replace('__attemptId__', data.results.attemptId);
+                } else {
+                    alert('Error submitting quiz: ' + data.message);
+                }
+            });
+        }
+    }
+    
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', function() {
+        if (timeRemaining > 0) {
+            startTimer();
+        }
+        
+        showQuestion(1);
+        
+        // Question navigation buttons
+        document.querySelectorAll('.question-nav-btn').forEach((btn, index) => {
+            btn.addEventListener('click', function() {
+                showQuestion(index + 1);
+            });
+        });
+        
+        // Prev/Next buttons
+        document.getElementById('prevBtn').addEventListener('click', function() {
+            if (currentQuestionIndex > 1) {
+                showQuestion(currentQuestionIndex - 1);
+            }
+        });
+        
+        document.getElementById('nextBtn').addEventListener('click', function() {
+            if (currentQuestionIndex < totalQuestions) {
+                showQuestion(currentQuestionIndex + 1);
+            }
+        });
+        
+        // Review button
+        document.getElementById('reviewBtn').addEventListener('click', function() {
+            const btn = document.querySelector(`.question-nav-btn[data-question="${currentQuestionIndex}"]`);
+            btn.classList.toggle('reviewed');
+            btn.classList.toggle('btn-warning');
+        });
+        
+        // Submit button
+        document.getElementById('submitBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            submitQuiz();
+        });
+        
+        // Form submit
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitQuiz();
+        });
+    });
+</script>
+}

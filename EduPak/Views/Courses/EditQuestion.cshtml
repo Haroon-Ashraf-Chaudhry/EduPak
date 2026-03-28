@@ -1,0 +1,199 @@
+@model Question
+@using EduSpark.Models
+@{
+    ViewData["Title"] = "Edit Question";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <div>
+        <h1 class="h2">
+            <i class="bi bi-pencil-square"></i> Edit Question
+        </h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-action="Manage">My Courses</a></li>
+                <li class="breadcrumb-item"><a asp-action="ManageLessons" asp-route-id="@ViewBag.CourseId">Manage Lessons</a></li>
+                <li class="breadcrumb-item"><a asp-action="ManageQuizzes" asp-route-id="@ViewBag.LessonId">Manage Quizzes</a></li>
+                <li class="breadcrumb-item"><a asp-action="ManageQuestions" asp-route-id="@Model.QuizId">Manage Questions</a></li>
+                <li class="breadcrumb-item active">Edit Question</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-action="ManageQuestions" asp-route-id="@Model.QuizId" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Questions
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="EditQuestion" method="post" id="questionForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="QuizId" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <!-- Question Details -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Question Details</h4>
+
+                        <div class="mb-3">
+                            <label asp-for="QuestionText" class="form-label">Question Text</label>
+                            <textarea asp-for="QuestionText" class="form-control" rows="3"
+                                      placeholder="Enter your question here"></textarea>
+                            <span asp-validation-for="QuestionText" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="QuestionType" class="form-label">Question Type</label>
+                                <select asp-for="QuestionType" class="form-select" onchange="toggleChoices()">
+                                    <option value="MCQ">Multiple Choice</option>
+                                    <option value="TrueFalse">True/False</option>
+                                    <option value="ShortAnswer">Short Answer</option>
+                                </select>
+                                <span asp-validation-for="QuestionType" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Marks" class="form-label">Points</label>
+                                <input asp-for="Marks" type="number" class="form-control" min="1">
+                                <span asp-validation-for="Marks" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Order" class="form-label">Order</label>
+                                <input asp-for="Order" type="number" class="form-control" min="1">
+                                <small class="text-muted">Question order in quiz</small>
+                                <span asp-validation-for="Order" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Explanation" class="form-label">Explanation (Optional)</label>
+                            <textarea asp-for="Explanation" class="form-control" rows="2"
+                                      placeholder="Provide an explanation for the correct answer"></textarea>
+                            <span asp-validation-for="Explanation" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Choices Section -->
+                    <div id="choicesSection" class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Answer Choices</h4>
+
+                        <div id="choicesContainer">
+                            @if (Model.Choices != null && Model.Choices.Any())
+                            {
+                                var correctIndex = Model.Choices.ToList().FindIndex(c => c.IsCorrect);
+                                foreach (var (choice, index) in Model.Choices.Select((c, i) => (c, i)))
+                                {
+                                    <div class="choice-item mb-3 p-3 border rounded">
+                                        <div class="d-flex align-items-center">
+                                            <div class="form-check me-3">
+                                                <input class="form-check-input" type="radio" name="CorrectChoiceIndex"
+                                                       value="@index" @(index == correctIndex ? "checked" : "")>
+                                                <label class="form-check-label">Correct</label>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <input type="text" class="form-control" name="Choices[@index].Text"
+                                                       value="@choice.ChoiceText" placeholder="Enter choice text" required>
+                                            </div>
+                                            <button type="button" class="btn btn-outline-danger btn-sm ms-2"
+                                                    onclick="removeChoice(this)">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                        <input type="hidden" name="Choices[@index].Id" value="@choice.Id">
+                                        <input type="hidden" name="Choices[@index].IsCorrect" value="@choice.IsCorrect.ToString().ToLower()">
+                                    </div>
+                                }
+                            }
+                        </div>
+
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addChoice()">
+                            <i class="bi bi-plus-circle"></i> Add Choice
+                        </button>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="ManageQuestions" asp-route-id="@Model.QuizId" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Update Question
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        let choiceCount = @(Model.Choices?.Count ?? 0);
+
+        function toggleChoices() {
+            const questionType = document.getElementById('QuestionType').value;
+            const choicesSection = document.getElementById('choicesSection');
+
+            if (questionType === 'ShortAnswer') {
+                choicesSection.style.display = 'none';
+            } else {
+                choicesSection.style.display = 'block';
+            }
+        }
+
+        function addChoice(text = '', isCorrect = false) {
+            const container = document.getElementById('choicesContainer');
+
+            const choiceDiv = document.createElement('div');
+            choiceDiv.className = 'choice-item mb-3 p-3 border rounded';
+            choiceDiv.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <div class="form-check me-3">
+                        <input class="form-check-input" type="radio" name="CorrectChoiceIndex"
+                               value="${choiceCount}">
+                        <label class="form-check-label">Correct</label>
+                    </div>
+                    <div class="flex-grow-1">
+                        <input type="text" class="form-control" name="Choices[${choiceCount}].Text"
+                               value="${text}" placeholder="Enter choice text" required>
+                    </div>
+                    <button type="button" class="btn btn-outline-danger btn-sm ms-2"
+                            onclick="removeChoice(this)">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+                <input type="hidden" name="Choices[${choiceCount}].IsCorrect" value="${isCorrect ? 'true' : 'false'}">
+            `;
+
+            container.appendChild(choiceDiv);
+            choiceCount++;
+            updateCorrectChoices();
+        }
+
+        function removeChoice(button) {
+            button.closest('.choice-item').remove();
+            choiceCount--;
+            updateCorrectChoices();
+        }
+
+        function updateCorrectChoices() {
+            const correctRadios = document.querySelectorAll('input[name="CorrectChoiceIndex"]');
+            correctRadios.forEach((radio, index) => {
+                radio.value = index;
+            });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleChoices();
+        });
+    </script>
+}

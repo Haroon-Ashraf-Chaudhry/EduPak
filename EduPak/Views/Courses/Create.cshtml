@@ -1,0 +1,208 @@
+@model CourseViewModel
+@{
+    ViewData["Title"] = "Create Course";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-plus-circle"></i> Create New Course
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Courses
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    
+                    <!-- Basic Information -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Basic Information</h4>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label"></label>
+                            <input asp-for="Title" class="form-control" placeholder="Enter course title">
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="4" 
+                                      placeholder="Describe your course"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Category" class="form-label"></label>
+                                <input asp-for="Category" class="form-control" placeholder="e.g., Web Development">
+                                <span asp-validation-for="Category" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Price" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input asp-for="Price" type="number" step="0.01" class="form-control" 
+                                           placeholder="0.00">
+                                </div>
+                                <span asp-validation-for="Price" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course Media -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Course Media</h4>
+                        
+                        <div class="mb-3">
+                            <label asp-for="ImageUrl" class="form-label">Course Image URL</label>
+                            <input asp-for="ImageUrl" class="form-control" 
+                                   placeholder="https://example.com/image.jpg">
+                            <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                            <small class="text-muted">Or upload an image below</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Upload Course Image</label>
+                            <input type="file" class="form-control" id="imageUpload" accept="image/*">
+                            <div id="imagePreview" class="mt-2" style="display: none;">
+                                <img id="previewImage" class="img-thumbnail" style="max-height: 200px;">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course Settings -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Course Settings</h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DifficultyLevel" class="form-label">Difficulty Level</label>
+                                <select asp-for="DifficultyLevel" class="form-select">
+                                    <option value="1">Beginner</option>
+                                    <option value="2">Intermediate</option>
+                                    <option value="3">Advanced</option>
+                                    <option value="4">Expert</option>
+                                    <option value="5">Master</option>
+                                </select>
+                                <span asp-validation-for="DifficultyLevel" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DurationDays" class="form-label">Duration (Days)</label>
+                                <input asp-for="DurationDays" type="number" class="form-control" min="1" max="365">
+                                <span asp-validation-for="DurationDays" class="text-danger"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check form-switch">
+                                    <input asp-for="IsPublished" class="form-check-input" type="checkbox">
+                                    <label asp-for="IsPublished" class="form-check-label">Publish Course</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check form-switch">
+                                    <input asp-for="IsFeatured" class="form-check-input" type="checkbox">
+                                    <label asp-for="IsFeatured" class="form-check-label">Feature Course</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tags -->
+                    <div class="mb-4">
+                        <h4 class="border-bottom pb-2 mb-3">Tags</h4>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Course Tags</label>
+                            <input type="text" class="form-control" id="tagInput" 
+                                   placeholder="Add tags separated by commas">
+                            <small class="text-muted">e.g., programming, web, development, aspnet</small>
+                        </div>
+                        
+                        <div id="tagsContainer" class="d-flex flex-wrap gap-2 mb-3"></div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between">
+                        <button type="reset" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Reset
+                        </button>
+                        <div>
+                            <a asp-action="Index" class="btn btn-secondary me-2">
+                                <i class="bi bi-x-lg"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Create Course
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Image preview
+        const imageUpload = document.getElementById('imageUpload');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImage = document.getElementById('previewImage');
+        const imageUrlInput = document.querySelector('[name="ImageUrl"]');
+        
+        imageUpload.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    imageUrlInput.value = ''; // Clear URL input
+                }
+                
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+        
+        // Tags functionality
+        const tagInput = document.getElementById('tagInput');
+        const tagsContainer = document.getElementById('tagsContainer');
+        
+        tagInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ',') {
+                e.preventDefault();
+                addTag(this.value.trim().replace(',', ''));
+                this.value = '';
+            }
+        });
+        
+        function addTag(tag) {
+            if (!tag) return;
+            
+            const tagElement = document.createElement('div');
+            tagElement.className = 'badge bg-primary p-2';
+            tagElement.innerHTML = `
+                ${tag}
+                <button type="button" class="btn-close btn-close-white ms-1" 
+                        onclick="this.parentElement.remove()"></button>
+                <input type="hidden" name="Tags" value="${tag}">
+            `;
+            
+            tagsContainer.appendChild(tagElement);
+        }
+    });
+</script>
+
+<partial name="_ValidationScriptsPartial" />
+}

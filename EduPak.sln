@@ -1,0 +1,29 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EduPak", "EduPak", "{ED2CADA9-0C39-E30C-B4EF-592D66578D33}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EduSpark", "EduPak\EduSpark.csproj", "{D81DBD77-B78F-75ED-4308-E4BC0CA9CD73}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D81DBD77-B78F-75ED-4308-E4BC0CA9CD73}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D81DBD77-B78F-75ED-4308-E4BC0CA9CD73}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D81DBD77-B78F-75ED-4308-E4BC0CA9CD73}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D81DBD77-B78F-75ED-4308-E4BC0CA9CD73}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{D81DBD77-B78F-75ED-4308-E4BC0CA9CD73} = {ED2CADA9-0C39-E30C-B4EF-592D66578D33}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {2CED51B9-9349-4774-90AF-B3B3360C3A99}
+	EndGlobalSection
+EndGlobal

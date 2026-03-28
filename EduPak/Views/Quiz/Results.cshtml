@@ -1,0 +1,242 @@
+@model QuizAttempt
+@{
+    ViewData["Title"] = "Quiz Results";
+    var quiz = Model.Quiz;
+    var isPassed = Model.IsPassed;
+    var score = Model.Score ?? 0;
+    var timeTaken = Model.TimeTakenSeconds;
+    var passingScore = quiz.PassingScore;
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-clipboard-check"></i> Quiz Results
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-controller="Courses" asp-action="Lesson" asp-route-id="@quiz.LessonId" 
+           class="btn btn-sm btn-outline-primary me-2">
+            <i class="bi bi-arrow-left"></i> Back to Lesson
+        </a>
+        <a asp-controller="Quiz" asp-action="Take" asp-route-id="@quiz.Id" 
+           class="btn btn-sm btn-primary">
+            <i class="bi bi-arrow-repeat"></i> Retake Quiz
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Results Summary -->
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <h2 class="display-4 @(isPassed ? "text-success" : "text-danger")">
+                        @score.ToString("0.0")%
+                    </h2>
+                    <h3 class="h4">@quiz.Title</h3>
+                    <p class="text-muted">@quiz.Lesson.Course.Title</p>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5 class="card-title">Status</h5>
+                                <h3 class="@(isPassed ? "text-success" : "text-danger")">
+                                    @(isPassed ? "PASSED" : "FAILED")
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5 class="card-title">Time Taken</h5>
+                                <h3>@(timeTaken / 60):@(timeTaken % 60).ToString("00")</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5 class="card-title">Passing Score</h5>
+                                <h3>@passingScore%</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Score Visualization -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Your Score</span>
+                        <span>@score.ToString("0.0")%</span>
+                    </div>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar @(isPassed ? "bg-success" : "bg-danger")" 
+                             role="progressbar" style="width: @score%"></div>
+                        <div class="progress-bar bg-secondary" 
+                             role="progressbar" style="width: @(100 - score)%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-1">
+                        <small>0%</small>
+                        <small>Passing: @passingScore%</small>
+                        <small>100%</small>
+                    </div>
+                </div>
+                
+                <!-- Result Message -->
+                <div class="alert @(isPassed ? "alert-success" : "alert-danger")">
+                    <i class="bi @(isPassed ? "bi-check-circle" : "bi-x-circle") me-2"></i>
+                    @if (isPassed)
+                    {
+                        <text><strong>Congratulations!</strong> You passed the quiz with a score of @score.ToString("0.0")%.</text>
+                    }
+                    else
+                    {
+                        <text><strong>Try Again!</strong> You scored @score.ToString("0.0")%. 
+                        You need at least @passingScore% to pass.</text>
+                    }
+                </div>
+                
+                <!-- Actions -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                    <a asp-controller="Courses" asp-action="Lesson" asp-route-id="@quiz.LessonId" 
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-left"></i> Back to Lesson
+                    </a>
+                    <a asp-controller="Quiz" asp-action="Take" asp-route-id="@quiz.Id" 
+                       class="btn btn-primary">
+                        <i class="bi bi-arrow-repeat"></i> Retake Quiz
+                    </a>
+                    <a asp-controller="Quiz" asp-action="Leaderboard" asp-route-id="@quiz.Id" 
+                       class="btn btn-outline-info">
+                        <i class="bi bi-trophy"></i> View Leaderboard
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Detailed Results -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-check"></i> Question Review
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="accordion" id="questionsAccordion">
+                    @foreach (var answer in Model.Answers.OrderBy(a => a.Question.Order))
+                    {
+                        var question = answer.Question;
+                        var isCorrect = answer.IsCorrect;
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading@(question.Id)">
+                                <button class="accordion-button @(isCorrect ? "" : "collapsed")" 
+                                        type="button" data-bs-toggle="collapse" 
+                                        data-bs-target="#collapse@(question.Id)">
+                                    <div class="d-flex align-items-center w-100">
+                                        @if (isCorrect)
+                                        {
+                                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-x-circle-fill text-danger me-3"></i>
+                                        }
+                                        
+                                        <div class="me-auto">
+                                            <span class="fw-bold">Question @question.Order:</span> 
+                                            @question.QuestionText
+                                        </div>
+                                        
+                                        <span class="badge @(isCorrect ? "bg-success" : "bg-danger")">
+                                            @(isCorrect ? "+" + question.Marks : "0") / @question.Marks
+                                        </span>
+                                    </div>
+                                </button>
+                            </h2>
+                            <div id="collapse@(question.Id)" 
+                                 class="accordion-collapse collapse @(isCorrect ? "show" : "")">
+                                <div class="accordion-body">
+                                    <!-- Question -->
+                                    <p class="lead">@question.QuestionText</p>
+                                    
+                                    <!-- User's Answer -->
+                                    <div class="mb-3">
+                                        <h6 class="text-muted">Your Answer:</h6>
+                                        <div class="card @(isCorrect ? "border-success" : "border-danger")">
+                                            <div class="card-body">
+                                                @if (question.QuestionType == "MCQ" || question.QuestionType == "TrueFalse")
+                                                {
+                                                    <p>
+                                                        @if (answer.SelectedChoiceId.HasValue)
+                                                        {
+                                                            var selectedChoice = question.Choices?.FirstOrDefault(c => c.Id == answer.SelectedChoiceId);
+                                                            <span>@selectedChoice?.ChoiceText</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">No answer selected</span>
+                                                        }
+                                                    </p>
+                                                }
+                                                else if (question.QuestionType == "ShortAnswer")
+                                                {
+                                                    <p>@(string.IsNullOrEmpty(answer.AnswerText) ? 
+                                                        "No answer provided" : answer.AnswerText)</p>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Correct Answer (if wrong) -->
+                                    @if (!isCorrect)
+                                    {
+                                        <div class="mb-3">
+                                            <h6 class="text-muted">Correct Answer:</h6>
+                                            <div class="card border-success">
+                                                <div class="card-body bg-success bg-opacity-10">
+                                                    @if (question.QuestionType == "MCQ" || question.QuestionType == "TrueFalse")
+                                                    {
+                                                        var correctChoices = question.Choices?.Where(c => c.IsCorrect).ToList();
+                                                        if (correctChoices != null && correctChoices.Any())
+                                                        {
+                                                            <ul class="mb-0">
+                                                                @foreach (var choice in correctChoices)
+                                                                {
+                                                                    <li>@choice.ChoiceText</li>
+                                                                }
+                                                            </ul>
+                                                        }
+                                                    }
+                                                    else if (question.QuestionType == "ShortAnswer")
+                                                    {
+                                                        var correctAnswer = question.Choices?.FirstOrDefault(c => c.IsCorrect);
+                                                        <p class="mb-0">@correctAnswer?.ChoiceText</p>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                    
+                                    <!-- Explanation -->
+                                    @if (!string.IsNullOrEmpty(question.Explanation))
+                                    {
+                                        <div class="alert alert-info">
+                                            <h6 class="alert-heading">
+                                                <i class="bi bi-info-circle"></i> Explanation
+                                            </h6>
+                                            <p class="mb-0">@question.Explanation</p>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

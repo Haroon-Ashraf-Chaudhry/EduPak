@@ -1,0 +1,284 @@
+@model EduSpark.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-speedometer2"></i> Admin Dashboard
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshStats()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="exportData()">
+                <i class="bi bi-download"></i> Export
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Total Users</h6>
+                        <h2 class="mb-0">@Model.TotalUsers</h2>
+                    </div>
+                    <i class="bi bi-people" style="font-size: 2.5rem;"></i>
+                </div>
+                <div class="mt-2">
+                    <small>
+                        Students: @Model.UserStats.TotalStudents | 
+                        Instructors: @Model.UserStats.TotalInstructors |
+                        Admins: @Model.UserStats.TotalAdmins
+                    </small>
+                </div>
+                <a asp-action="Users" class="text-white text-decoration-none small">
+                    Manage Users <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Total Courses</h6>
+                        <h2 class="mb-0">@Model.TotalCourses</h2>
+                    </div>
+                    <i class="bi bi-book" style="font-size: 2.5rem;"></i>
+                </div>
+                <div class="mt-2">
+                    <small>Published: @Model.CourseStats.PublishedCourses</small>
+                </div>
+                <a asp-controller="Courses" asp-action="Index" 
+                   class="text-white text-decoration-none small">
+                    View Courses <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Total Enrollments</h6>
+                        <h2 class="mb-0">@Model.TotalEnrollments</h2>
+                    </div>
+                    <i class="bi bi-clipboard-check" style="font-size: 2.5rem;"></i>
+                </div>
+                <div class="mt-2">
+                    <small>Avg per course: @Model.CourseStats.AverageEnrollments.ToString("0.0")</small>
+                </div>
+                <a asp-action="Analytics" class="text-dark text-decoration-none small">
+                    View Analytics <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Total Quizzes</h6>
+                        <h2 class="mb-0">@Model.TotalQuizzes</h2>
+                    </div>
+                    <i class="bi bi-clipboard-data" style="font-size: 2.5rem;"></i>
+                </div>
+                <div class="mt-2">
+                    <small>@Model.UserStats.NewUsersThisMonth new users this month</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <!-- Recent Users -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-people"></i> Recent Users
+                </h5>
+                <a asp-action="Users" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model.RecentUsers)
+                            {
+                                <tr>
+                                    <td>@user.FullName</td>
+                                    <td>@user.Email</td>
+                                    <td>
+                                        <span class="badge @(user.Role == "Admin" ? "bg-danger" : 
+                                                           user.Role == "Instructor" ? "bg-warning" : "bg-primary")">
+                                            @user.Role
+                                        </span>
+                                    </td>
+                                    <td>@user.CreatedAt.ToString("MMM dd")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Courses -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-book"></i> Recent Courses
+                </h5>
+                <a asp-controller="Courses" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Instructor</th>
+                                <th>Category</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var course in Model.RecentCourses)
+                            {
+                                <tr>
+                                    <td>@course.Title</td>
+                                    <td>@course.InstructorName</td>
+                                    <td><span class="badge bg-info">@course.IsPublished</span></td>
+                                    <td>@course.CreatedAt.ToString("MMM dd")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-bar-chart"></i> User Growth
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="userGrowthChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5><i class="bi bi-graph-up text-success"></i> Active Users</h5>
+                <h2>1,234</h2>
+                <small class="text-muted">Last 7 days</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5><i class="bi bi-cash text-primary"></i> Revenue</h5>
+                <h2>$@((Model.TotalEnrollments * 49.99).ToString("0,0"))</h2>
+                <small class="text-muted">Estimated</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5><i class="bi bi-award text-warning"></i> Completion Rate</h5>
+                <h2>65%</h2>
+                <small class="text-muted">Course completion</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function refreshStats() {
+        location.reload();
+    }
+    
+    function exportData() {
+        alert('Export feature would be implemented here');
+    }
+    
+    // User Growth Chart
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('userGrowthChart').getContext('2d');
+        
+        @{
+            var userGrowthData = Model.UserGrowth ?? new List<UserGrowthData>();
+            var months = userGrowthData.Select(x => x.Month).ToList();
+            var counts = userGrowthData.Select(x => x.UserCount).ToList();
+        }
+        
+        const userGrowthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [@Html.Raw(string.Join(", ", months.Select(m => $"'{m}'")))],
+                datasets: [{
+                    label: 'New Users',
+                    data: [@string.Join(", ", counts)],
+                    borderColor: 'rgb(54, 162, 235)',
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    tension: 0.1,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'User Growth Over Time'
+                    }
+                }
+            }
+        });
+    });
+</script>
+}

@@ -1,0 +1,212 @@
+@model List<Course>
+@{
+    ViewData["Title"] = "Browse Courses";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Browse Courses</h1>
+    @if (User.IsInRole("Instructor") || User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle"></i> Create Course
+        </a>
+    }
+</div>
+
+<!-- Search and Filters -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Index" method="get" class="row g-3">
+                    <div class="col-md-6">
+                        <input type="text" name="search" class="form-control" placeholder="Search courses..." 
+                               value="@ViewBag.SearchTerm">
+                    </div>
+                    <div class="col-md-4">
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+                            @foreach (var category in ViewBag.Categories as List<string> ?? new List<string>())
+                            {
+                                <option value="@category" selected="@(ViewBag.SelectedCategory == category)">
+                                    @category
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Course Grid -->
+@if (Model != null && Model.Any())
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var course in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(course.ImageUrl))
+                    {
+                        <img src="@course.ImageUrl" class="card-img-top" alt="@course.Title" 
+                             style="height: 200px; object-fit: cover;">
+                    }
+                    else
+                    {
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" 
+                             style="height: 200px;">
+                            <i class="bi bi-book text-white" style="font-size: 3rem;"></i>
+                        </div>
+                    }
+                    
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">@course.Title</h5>
+                            @if (course.IsFeatured)
+                            {
+                                <span class="badge bg-warning">Featured</span>
+                            }
+                        </div>
+                        
+                        <p class="card-text text-muted small">
+                            @if (course.Description?.Length > 120)
+                            {
+                                @course.Description.Substring(0, 120) @:...
+                            }
+                            else
+                            {
+                                @course.Description
+                            }
+                        </p>
+                        
+                        <div class="mb-3">
+                            <span class="badge bg-info me-1">@course.Category</span>
+                            @if (course.DifficultyLevel == 1)
+                            {
+                                <span class="badge bg-success">Beginner</span>
+                            }
+                            else if (course.DifficultyLevel == 2)
+                            {
+                                <span class="badge bg-warning">Intermediate</span>
+                            }
+                            else if (course.DifficultyLevel >= 3)
+                            {
+                                <span class="badge bg-danger">Advanced</span>
+                            }
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-person text-muted"></i>
+                                <small class="text-muted">@course.Instructor?.FullName</small>
+                            </div>
+                            <h5 class="text-primary mb-0">$@course.Price.ToString("0.00")</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-transparent">
+                        <div class="d-grid gap-2">
+                            <a asp-action="Details" asp-route-id="@course.Id" 
+                               class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-eye"></i> View Details
+                            </a>
+                            
+                            @if (User.Identity.IsAuthenticated)
+                            {
+                                var enrolledCourseIds = ViewBag.EnrolledCourseIds as List<int> ?? new List<int>();
+                                if (enrolledCourseIds.Contains(course.Id))
+                                {
+                                    <a asp-action="Details" asp-route-id="@course.Id" 
+                                       class="btn btn-success btn-sm">
+                                        <i class="bi bi-check-circle"></i> Enrolled
+                                    </a>
+                                }
+                                else if (User.IsInRole("Student") || User.IsInRole("Admin"))
+                                {
+                                    <form asp-action="Enroll" asp-route-id="@course.Id" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                                            <i class="bi bi-cart-plus"></i> Enroll Now
+                                        </button>
+                                    </form>
+                                }
+                            }
+                            else
+                            {
+                                <a asp-controller="Account" asp-action="Login" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="bi bi-cart-plus"></i> Enroll Now
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    
+    <!-- Pagination -->
+    @if (ViewBag.TotalPages > 1)
+    {
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                @if (ViewBag.CurrentPage > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="Index" 
+                           asp-route-page="@(ViewBag.CurrentPage - 1)"
+                           asp-route-category="@ViewBag.SelectedCategory"
+                           asp-route-search="@ViewBag.SearchTerm">
+                            Previous
+                        </a>
+                    </li>
+                }
+                
+                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                {
+                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index" 
+                           asp-route-page="@i"
+                           asp-route-category="@ViewBag.SelectedCategory"
+                           asp-route-search="@ViewBag.SearchTerm">
+                            @i
+                        </a>
+                    </li>
+                }
+                
+                @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="Index" 
+                           asp-route-page="@(ViewBag.CurrentPage + 1)"
+                           asp-route-category="@ViewBag.SelectedCategory"
+                           asp-route-search="@ViewBag.SearchTerm">
+                            Next
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+}
+else
+{
+    <div class="alert alert-info text-center">
+        <i class="bi bi-info-circle" style="font-size: 2rem;"></i>
+        <h4 class="alert-heading mt-2">No courses found</h4>
+        <p>Try adjusting your search or filter criteria.</p>
+        @if (User.IsInRole("Instructor") || User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-primary mt-2">
+                <i class="bi bi-plus-circle"></i> Create Your First Course
+            </a>
+        }
+    </div>
+}

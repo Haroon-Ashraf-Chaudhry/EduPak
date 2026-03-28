@@ -1,0 +1,187 @@
+@model List<QuizAttempt>
+@{
+    ViewData["Title"] = "Quiz History";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-clock-history"></i> Quiz History
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-controller="Courses" asp-action="Index" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-book"></i> Browse Courses
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Quiz</th>
+                            <th>Course</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                            <th>Time Taken</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var attempt in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@attempt.Quiz.Title</strong><br>
+                                    <small class="text-muted">Attempt #@attempt.AttemptNumber</small>
+                                </td>
+                                <td>@attempt.Quiz.Lesson.Course.Title</td>
+                                <td>
+                                    <span class="badge @(attempt.IsPassed ? "bg-success" : "bg-danger") p-2">
+                                        @(attempt.Score?.ToString("0.0") ?? "0")%
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (attempt.IsPassed)
+                                    {
+                                        <span class="badge bg-success">Passed</span>
+                                    }
+                                    else if (attempt.IsTimeExceeded)
+                                    {
+                                        <span class="badge bg-warning">Time Exceeded</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Failed</span>
+                                    }
+                                </td>
+                                <td>
+                                    @{
+                                        var timeTaken = attempt.TimeTakenSeconds;
+                                        if (timeTaken > 0)
+                                        {
+                                            var hours = timeTaken / 3600;
+                                            var minutes = (timeTaken % 3600) / 60;
+                                            var seconds = timeTaken % 60;
+                                            
+                                            if (hours > 0)
+                                            {
+                                                @($"{hours}h {minutes}m {seconds}s")
+                                            }
+                                            else if (minutes > 0)
+                                            {
+                                                @($"{minutes}m {seconds}s")
+                                            }
+                                            else
+                                            {
+                                                @($"{seconds}s")
+                                            }
+                                        }
+                                        else if (attempt.FinishedAt.HasValue)
+                                        {
+                                            // Calculate from StartedAt and FinishedAt if TimeTakenSeconds is 0
+                                            var calculatedTime = (int)(attempt.FinishedAt.Value - attempt.StartedAt).TotalSeconds;
+                                            if (calculatedTime > 0)
+                                            {
+                                                var hours = calculatedTime / 3600;
+                                                var minutes = (calculatedTime % 3600) / 60;
+                                                var seconds = calculatedTime % 60;
+                                                
+                                                if (hours > 0)
+                                                {
+                                                    @($"{hours}h {minutes}m {seconds}s")
+                                                }
+                                                else if (minutes > 0)
+                                                {
+                                                    @($"{minutes}m {seconds}s")
+                                                }
+                                                else
+                                                {
+                                                    @($"{seconds}s")
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">N/A</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">In Progress</span>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @attempt.StartedAt.ToString("MMM dd, yyyy HH:mm")
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Results" asp-route-id="@attempt.Id" 
+                                           class="btn btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        <a asp-action="Take" asp-route-id="@attempt.QuizId" 
+                                           class="btn btn-outline-success">
+                                            <i class="bi bi-arrow-repeat"></i> Retake
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Statistics -->
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <h6>Total Attempts</h6>
+                            <h3>@Model.Count</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h6>Passed</h6>
+                            <h3>@Model.Count(a => a.IsPassed)</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-dark">
+                        <div class="card-body text-center">
+                            <h6>Average Score</h6>
+                            <h3>@Model.Where(a => a.Score.HasValue).Average(a => a.Score)?.ToString("0.0")%</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h6>Quizzes Taken</h6>
+                            <h3>@Model.Select(a => a.QuizId).Distinct().Count()</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle" style="font-size: 3rem;"></i>
+                <h4 class="alert-heading mt-3">No Quiz History</h4>
+                <p>You haven't taken any quizzes yet.</p>
+                <a asp-controller="Courses" asp-action="MyCourses" class="btn btn-primary mt-2">
+                    <i class="bi bi-play-circle"></i> Start Learning
+                </a>
+            </div>
+        }
+    </div>
+</div>

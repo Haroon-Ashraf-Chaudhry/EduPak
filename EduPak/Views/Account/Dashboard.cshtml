@@ -1,0 +1,258 @@
+@model EduSpark.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Dashboard</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary">Share</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary">Export</button>
+        </div>
+    </div>
+</div>
+
+<!-- Welcome Card -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h2 class="card-title">Welcome back, @Model.User.FullName!</h2>
+                        <p class="card-text">
+                            @if (Model.User.Role == "Student")
+                            {
+                                <span>Continue your learning journey. You have @Model.EnrolledCoursesCount active courses.</span>
+                            }
+                            else if (Model.User.Role == "Instructor")
+                            {
+                                <span>Manage your courses and track student progress.</span>
+                            }
+                            else if (Model.User.Role == "Admin")
+                            {
+                                <span>Monitor platform performance and manage users.</span>
+                            }
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        @if (!string.IsNullOrEmpty(Model.User.AvatarUrl))
+                        {
+                            <img src="@Model.User.AvatarUrl" class="rounded-circle" 
+                                 alt="@Model.User.FullName" width="100" height="100">
+                        }
+                        else
+                        {
+                            <div class="rounded-circle bg-white d-inline-flex align-items-center justify-content-center" 
+                                 style="width: 100px; height: 100px;">
+                                <i class="bi bi-person text-primary" style="font-size: 3rem;"></i>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Enrolled Courses</h6>
+                        <h2 class="mb-0">@Model.EnrolledCoursesCount</h2>
+                    </div>
+                    <i class="bi bi-book" style="font-size: 2.5rem;"></i>
+                </div>
+                <a asp-controller="Courses" asp-action="MyCourses" 
+                   class="text-white text-decoration-none small">
+                    View All <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Completed Courses</h6>
+                        <h2 class="mb-0">@Model.CompletedCoursesCount</h2>
+                    </div>
+                    <i class="bi bi-check-circle" style="font-size: 2.5rem;"></i>
+                </div>
+                <a asp-controller="Certificate" asp-action="MyCertificates" 
+                   class="text-white text-decoration-none small">
+                    View Certificates <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Quiz Attempts</h6>
+                        <h2 class="mb-0">@Model.QuizAttemptsCount</h2>
+                    </div>
+                    <i class="bi bi-clipboard-check" style="font-size: 2.5rem;"></i>
+                </div>
+                <a asp-controller="Quiz" asp-action="History" 
+                   class="text-dark text-decoration-none small">
+                    View History <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    @if (Model.User.Role == "Instructor" || Model.User.Role == "Admin")
+    {
+        <div class="col-md-3 mb-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Created Courses</h6>
+                            <h2 class="mb-0">@Model.CreatedCoursesCount</h2>
+                        </div>
+                        <i class="bi bi-journals" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <a asp-controller="Courses" asp-action="Manage" 
+                       class="text-white text-decoration-none small">
+                        Manage Courses <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <!-- Recent Enrollments -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history"></i> Recent Enrollments
+                </h5>
+            </div>
+            <div class="card-body">
+                @if (Model.RecentEnrollments != null && Model.RecentEnrollments.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var enrollment in Model.RecentEnrollments)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">@enrollment.Course.Title</h6>
+                                    <small>@enrollment.EnrolledAt.ToString("MMM dd")</small>
+                                </div>
+                                <small class="text-muted">
+                                    Progress: @enrollment.ProgressPercentage.ToString("0")%
+                                </small>
+                                <div class="progress mt-2" style="height: 5px;">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: @enrollment.ProgressPercentage%"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted text-center">No recent enrollments</p>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Quiz Attempts -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-clipboard-check"></i> Recent Quiz Results
+                </h5>
+            </div>
+            <div class="card-body">
+                @if (Model.RecentQuizAttempts != null && Model.RecentQuizAttempts.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var attempt in Model.RecentQuizAttempts)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">@attempt.Quiz.Title</h6>
+                                    <span class="badge @(attempt.IsPassed ? "bg-success" : "bg-danger")">
+                                        @attempt.Score?.ToString("0")%
+                                    </span>
+                                </div>
+                                <small class="text-muted">
+                                    @attempt.Quiz.Lesson.Course.Title | 
+                                    @attempt.StartedAt.ToString("MMM dd, HH:mm")
+                                </small>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted text-center">No recent quiz attempts</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a asp-controller="Courses" asp-action="Index" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-search"></i> Browse Courses
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a asp-controller="Courses" asp-action="MyCourses" class="btn btn-outline-success w-100">
+                            <i class="bi bi-collection-play"></i> My Courses
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a asp-controller="Account" asp-action="Profile" class="btn btn-outline-info w-100">
+                            <i class="bi bi-person-circle"></i> Edit Profile
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        @if (Model.User.Role == "Instructor" || Model.User.Role == "Admin")
+                        {
+                            <a asp-controller="Courses" asp-action="Create" class="btn btn-outline-warning w-100">
+                                <i class="bi bi-plus-circle"></i> Create Course
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Certificate" asp-action="MyCertificates" 
+                               class="btn btn-outline-warning w-100">
+                                <i class="bi bi-award"></i> My Certificates
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

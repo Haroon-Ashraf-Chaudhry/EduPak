@@ -1,0 +1,115 @@
+@model List<Enrollment>
+@{
+    ViewData["Title"] = "My Courses";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-collection-play"></i> My Courses
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-action="Index" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-plus-circle"></i> Browse More Courses
+        </a>
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var enrollment in Model)
+        {
+            var course = enrollment.Course;
+            var progress = enrollment.ProgressPercentage;
+            var isCompleted = enrollment.CompletedAt.HasValue;
+            
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(course.ImageUrl))
+                    {
+                        <img src="@course.ImageUrl" class="card-img-top" alt="@course.Title" 
+                             style="height: 200px; object-fit: cover;">
+                    }
+                    else
+                    {
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" 
+                             style="height: 200px;">
+                            <i class="bi bi-book text-white" style="font-size: 3rem;"></i>
+                        </div>
+                    }
+                    
+                    <div class="card-body">
+                        <h5 class="card-title">@course.Title</h5>
+                        <p class="card-text text-muted small">
+                            @if (course.Description?.Length > 100)
+                            {
+                                @course.Description.Substring(0, 100) @:...
+                            }
+                            else
+                            {
+                                @course.Description
+                            }
+                        </p>
+                        
+                        <!-- Progress -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="small">Progress</span>
+                                <span class="small">@progress.ToString("0")%</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar @(isCompleted ? "bg-success" : "bg-primary")" 
+                                     role="progressbar" style="width: @progress%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-info">@course.Category</span>
+                            <small class="text-muted">
+                                Enrolled: @enrollment.EnrolledAt.ToString("MMM dd, yyyy")
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-transparent">
+                        <div class="d-grid gap-2">
+                            <a asp-action="Details" asp-route-id="@course.Id" 
+                               class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-eye"></i> View Details
+                            </a>
+                            
+                            @if (isCompleted)
+                            {
+                                <a asp-controller="Certificate" asp-action="Download" 
+                                   asp-route-courseId="@course.Id"
+                                   class="btn btn-success btn-sm">
+                                    <i class="bi bi-award"></i> Get Certificate
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-action="Lesson" 
+                                   asp-route-id="@(course.Lessons?.OrderBy(l => l.Order).FirstOrDefault()?.Id)"
+                                   class="btn btn-primary btn-sm">
+                                    <i class="bi bi-play-circle"></i> 
+                                    @(progress > 0 ? "Continue" : "Start") Learning
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info text-center">
+        <i class="bi bi-info-circle" style="font-size: 3rem;"></i>
+        <h4 class="alert-heading mt-3">No Enrolled Courses</h4>
+        <p>You haven't enrolled in any courses yet.</p>
+        <a asp-action="Index" class="btn btn-primary mt-2">
+            <i class="bi bi-search"></i> Browse Courses
+        </a>
+    </div>
+}
